@@ -2,16 +2,21 @@ name: Keep Supabase Alive
 
 on:
   schedule:
-    # 設定每 3 天自動執行一次
-    - cron: '0 0 */3 * *'
-  workflow_dispatch: # 允許手動點擊測試
+    # 設定每 2 天在 UTC 00:00 (台灣時間 08:00) 自動執行一次
+    - cron: '0 0 */2 * *'
+  workflow_dispatch: # 允許手動觸發測試
 
 jobs:
   ping-supabase:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase Database
+      - name: Ping Supabase REST API & Storage
         run: |
-          curl -X GET 'https://hkvwnpaohiabgziutlcm.supabase.co/rest/v1/password_vault?select=id&limit=1' \
-          -H "apikey: sb_publishable_d0B_2yBcJqx_A20LBPHA-Q_1LkXIPgI" \
-          -H "Authorization: Bearer sb_publishable_d0B_2yBcJqx_A20LBPHA-Q_1LkXIPgI"
+          # 1. 執行 Rest API 查詢
+          curl -i -X GET 'https://hkvwnpaohiabgziutlcm.supabase.co/rest/v1/password_vault?select=id&limit=1' \
+            -H "apikey: sb_publishable_d0B_2yBcJqx_A20LBPHA-Q_1LkXIPgI" \
+            -H "Authorization: Bearer sb_publishable_d0B_2yBcJqx_A20LBPHA-Q_1LkXIPgI"
+
+          # 2. 存取 Auth API (可確保認證服務活動)
+          curl -i -X GET 'https://hkvwnpaohiabgziutlcm.supabase.co/auth/v1/health' \
+            -H "apikey: sb_publishable_d0B_2yBcJqx_A20LBPHA-Q_1LkXIPgI"
